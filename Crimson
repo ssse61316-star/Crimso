@@ -1,0 +1,189 @@
+local P, TS, UIS = game:GetService("Players"), game:GetService("TweenService"), game:GetService("UserInputService")
+local PG = P.LocalPlayer:WaitForChild("PlayerGui")
+if PG:FindFirstChild("RedUI") then PG.RedUI:Destroy() end
+
+local Units = {
+	"TV Spider","Engineer Cameraman","Chaos Cameraman","Executioner TV Man","Headless TV Man",
+	"Upgraded Titan Cameraman","Upgraded Titan Speakerman","Titan Cinemaman","Jetpack Cameraman",
+	"Titan Cameraman","Furnace Large TV Man","Pumpkin Large Speakerman","Reinforced Titan Cameraman",
+	"Reinforced Titan Speakerman","Glitch Cameraman","Dragon Cameraman","Werewolf Speakerman",
+	"Clown Speakerman","Dark Camerawoman","Pumpkin Farmer","Rocket Cameraman","Mummy Cameraman",
+	"Pharaoh Cameraman","Vampire Cameraman","Hacked Cameraman"
+}
+
+local selUnit, selVal, open, mini, busy, waiting = Units[1], 1, true, false, false, false
+local FULL, MINI, SMALL = UDim2.new(0,430,0,375), UDim2.new(0,430,0,40), UDim2.new(0,370,0,320)
+
+local sg = Instance.new("ScreenGui", PG)
+sg.Name, sg.ResetOnSpawn = "RedUI", false
+
+local function corner(o, r) Instance.new("UICorner", o).CornerRadius = UDim.new(0, r) end
+local function stroke(o, c, t) local s = Instance.new("UIStroke", o); s.Color, s.Thickness = c, t; return s end
+
+local tab = Instance.new("TextButton", sg)
+tab.Size, tab.Position, tab.BackgroundColor3 = UDim2.new(0,170,0,32), UDim2.new(0.5,-85,0,-40), Color3.fromRGB(18,12,14)
+tab.Font, tab.Text, tab.TextColor3, tab.TextSize, tab.Visible, tab.Active, tab.Draggable = Enum.Font.GothamBold, "● OPEN UI", Color3.fromRGB(255,70,70), 12, false, true, true
+corner(tab, 8); stroke(tab, Color3.fromRGB(220,30,35), 1.5)
+
+local win = Instance.new("Frame", sg)
+win.AnchorPoint, win.Position, win.Size = Vector2.new(0.5,0.5), UDim2.new(0.5,0,0.5,0), SMALL
+win.BackgroundColor3, win.BackgroundTransparency, win.ClipsDescendants, win.Active, win.Draggable = Color3.fromRGB(15,15,18), 1, true, true, true
+corner(win, 10); local winStroke = stroke(win, Color3.fromRGB(215,28,32), 1.5); winStroke.Transparency = 1
+
+local top = Instance.new("Frame", win)
+top.Size, top.BackgroundColor3 = UDim2.new(1,0,0,40), Color3.fromRGB(24,11,14)
+
+local title = Instance.new("TextLabel", top)
+title.Position, title.Size, title.BackgroundTransparency = UDim2.new(0,14,0,0), UDim2.new(0.7,0,1,0), 1
+title.Font, title.Text, title.TextColor3, title.TextSize, title.TextXAlignment = Enum.Font.GothamBold, "CRIMSON // RAYFIELD", Color3.fromRGB(255,70,75), 14, Enum.TextXAlignment.Left
+
+local function topBtn(txt, x, col)
+	local b = Instance.new("TextButton", top)
+	b.Size, b.Position, b.BackgroundColor3 = UDim2.new(0,26,0,24), UDim2.new(1,x,0.5,-12), col
+	b.Font, b.Text, b.TextColor3, b.TextSize = Enum.Font.GothamBold, txt, Color3.new(1,1,1), 13
+	corner(b, 6); return b
+end
+local minBtn, closeBtn = topBtn("—", -66, Color3.fromRGB(38,38,44)), topBtn("✕", -35, Color3.fromRGB(195,25,30))
+
+local body = Instance.new("Frame", win)
+body.Position, body.Size, body.BackgroundTransparency = UDim2.new(0,0,0,40), UDim2.new(1,0,1,-40), 1
+
+local selLbl = Instance.new("TextLabel", body)
+selLbl.Position, selLbl.Size, selLbl.BackgroundColor3 = UDim2.new(0,12,0,8), UDim2.new(1,-24,0,30), Color3.fromRGB(24,14,16)
+selLbl.Font, selLbl.Text, selLbl.TextColor3, selLbl.TextSize = Enum.Font.GothamBold, "SELECTED: "..selUnit, Color3.fromRGB(255,80,85), 12
+corner(selLbl, 6); stroke(selLbl, Color3.fromRGB(115,24,28), 1)
+
+local list = Instance.new("ScrollingFrame", body)
+list.Position, list.Size, list.BackgroundColor3 = UDim2.new(0,12,0,44), UDim2.new(1,-24,0,150), Color3.fromRGB(20,20,24)
+list.CanvasSize, list.ScrollBarThickness, list.ScrollBarImageColor3 = UDim2.new(0,0,0,#Units*31+8), 4, Color3.fromRGB(220,30,35)
+corner(list, 7); stroke(list, Color3.fromRGB(55,22,24), 1)
+local lay = Instance.new("UIListLayout", list); lay.Padding = UDim.new(0,4)
+local pad = Instance.new("UIPadding", list); pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight = UDim.new(0,5), UDim.new(0,5), UDim.new(0,5)
+
+local btns = {}
+local function pickUnit(u)
+	if waiting then return end
+	selUnit = u; selLbl.Text = "SELECTED: "..u
+	for k, b in pairs(btns) do b.BackgroundColor3 = (k==u) and Color3.fromRGB(200,26,30) or Color3.fromRGB(28,28,34) end
+end
+for i, u in ipairs(Units) do
+	local b = Instance.new("TextButton", list)
+	b.Size, b.LayoutOrder, b.BackgroundColor3 = UDim2.new(1,-4,0,27), i, Color3.fromRGB(28,28,34)
+	b.Font, b.Text, b.TextColor3, b.TextSize, b.TextXAlignment = Enum.Font.GothamSemibold, "  "..u, Color3.new(1,1,1), 12, Enum.TextXAlignment.Left
+	corner(b, 5); btns[u] = b
+	b.MouseButton1Click:Connect(function() pickUnit(u) end)
+end
+pickUnit(selUnit)
+
+local sCard = Instance.new("Frame", body)
+sCard.Position, sCard.Size, sCard.BackgroundColor3 = UDim2.new(0,12,0,202), UDim2.new(1,-24,0,54), Color3.fromRGB(20,20,24)
+corner(sCard, 7); stroke(sCard, Color3.fromRGB(55,22,24), 1)
+
+local sTitle = Instance.new("TextLabel", sCard)
+sTitle.Position, sTitle.Size, sTitle.BackgroundTransparency = UDim2.new(0,10,0,5), UDim2.new(0.6,0,0,18), 1
+sTitle.Font, sTitle.Text, sTitle.TextColor3, sTitle.TextSize, sTitle.TextXAlignment = Enum.Font.GothamSemibold, "Value (1 - 20)", Color3.new(1,1,1), 12, Enum.TextXAlignment.Left
+
+local sVal = Instance.new("TextLabel", sCard)
+sVal.Position, sVal.Size, sVal.BackgroundTransparency = UDim2.new(0.6,0,0,5), UDim2.new(0.4,-10,0,18), 1
+sVal.Font, sVal.Text, sVal.TextColor3, sVal.TextSize, sVal.TextXAlignment = Enum.Font.GothamBold, "1 / 20", Color3.fromRGB(255,70,75), 12, Enum.TextXAlignment.Right
+
+local track = Instance.new("Frame", sCard)
+track.Position, track.Size, track.BackgroundColor3 = UDim2.new(0,10,0,32), UDim2.new(1,-20,0,8), Color3.fromRGB(40,40,48)
+corner(track, 99)
+local fill = Instance.new("Frame", track)
+fill.Size, fill.BackgroundColor3 = UDim2.new(0,0,1,0), Color3.fromRGB(225,28,33)
+corner(fill, 99)
+local hit = Instance.new("TextButton", sCard)
+hit.Position, hit.Size, hit.BackgroundTransparency, hit.Text = UDim2.new(0,8,0,22), UDim2.new(1,-16,0,26), 1, ""
+
+local drag = false
+local function setVal(n)
+	selVal = math.clamp(math.floor(n+0.5), 1, 20)
+	fill.Size = UDim2.new((selVal-1)/19, 0, 1, 0)
+	sVal.Text = selVal.." / 20"
+end
+local function slideX(x)
+	if track.AbsoluteSize.X > 0 then setVal(1 + math.clamp((x-track.AbsolutePosition.X)/track.AbsoluteSize.X, 0, 1)*19) end
+end
+hit.MouseButton1Down:Connect(function() if waiting then return end; drag, win.Draggable = true, false; slideX(UIS:GetMouseLocation().X) end)
+UIS.InputChanged:Connect(function(i) if drag and (i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then slideX(i.Position.X) end end)
+UIS.InputEnded:Connect(function(i) if drag and (i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch) then drag, win.Draggable = false, true end end)
+
+local waitBox = Instance.new("Frame", body)
+waitBox.Position, waitBox.Size, waitBox.BackgroundColor3, waitBox.Visible, waitBox.ZIndex = UDim2.new(0,12,0,8), UDim2.new(1,-24,1,-18), Color3.fromRGB(16,15,19), false, 20
+corner(waitBox, 8); stroke(waitBox, Color3.fromRGB(215,28,32), 1.4)
+
+local waitTxt = Instance.new("TextLabel", waitBox)
+waitTxt.Position, waitTxt.Size, waitTxt.BackgroundTransparency, waitTxt.ZIndex = UDim2.new(0,10,0,35), UDim2.new(1,-20,0,55), 1, 21
+waitTxt.Font, waitTxt.Text, waitTxt.TextColor3, waitTxt.TextSize, waitTxt.TextWrapped = Enum.Font.GothamBold, "ระบบกำลังรอกระบวนการ\nรอ 1 ชั่วโมง และกลับมาใหม่", Color3.new(1,1,1), 15, true
+
+local clockLbl = Instance.new("TextLabel", waitBox)
+clockLbl.Position, clockLbl.Size, clockLbl.BackgroundColor3, clockLbl.ZIndex = UDim2.new(0.5,-105,0,108), UDim2.new(0,210,0,50), Color3.fromRGB(26,18,22), 21
+clockLbl.Font, clockLbl.Text, clockLbl.TextColor3, clockLbl.TextSize = Enum.Font.Code, "01:00:00", Color3.fromRGB(255,70,75), 28
+corner(clockLbl, 7); stroke(clockLbl, Color3.fromRGB(140,25,30), 1)
+
+local infoLbl = Instance.new("TextLabel", waitBox)
+infoLbl.Position, infoLbl.Size, infoLbl.BackgroundTransparency, infoLbl.ZIndex = UDim2.new(0,10,0,175), UDim2.new(1,-20,0,40), 1, 21
+infoLbl.Font, infoLbl.Text, infoLbl.TextColor3, infoLbl.TextSize = Enum.Font.Gotham, "", Color3.fromRGB(180,180,190), 12
+
+local execBtn = Instance.new("TextButton", body)
+execBtn.Position, execBtn.Size, execBtn.BackgroundColor3 = UDim2.new(0,12,0,266), UDim2.new(1,-24,0,44), Color3.fromRGB(210,25,30)
+execBtn.Font, execBtn.Text, execBtn.TextColor3, execBtn.TextSize = Enum.Font.GothamBold, "EXECUTE", Color3.new(1,1,1), 15
+corner(execBtn, 7)
+
+local function fmt(sec)
+	sec = math.max(0, math.floor(sec))
+	return string.format("%02d:%02d:%02d", math.floor(sec/3600), math.floor((sec%3600)/60), sec%60)
+end
+
+execBtn.MouseButton1Click:Connect(function()
+	if waiting then return end
+	waiting = true
+	infoLbl.Text = "Unit: "..selUnit.." | Value: "..selVal
+	waitBox.Visible = true
+	local t0, t1 = os.time(), os.time() + 3600
+	task.spawn(function()
+		while sg.Parent do
+			local rem = t1 - os.time()
+			local txt = fmt(rem)
+			clockLbl.Text = txt
+			if not open then tab.Text = "● "..txt end
+			if rem <= 0 then break end
+			task.wait(0.25)
+		end
+		if sg.Parent then waiting, waitBox.Visible, tab.Text = false, false, "● OPEN UI" end
+	end)
+end)
+
+local function animOpen(show)
+	if busy or open == show then return end
+	busy, open = true, show
+	if show then
+		local h = TS:Create(tab, TweenInfo.new(0.2), {Position = UDim2.new(0.5,-85,0,-40)}); h:Play(); h.Completed:Wait(); tab.Visible = false
+		win.Size, win.BackgroundTransparency, winStroke.Transparency, win.Visible = SMALL, 1, 1, true
+		local t = TS:Create(win, TweenInfo.new(0.3, Enum.EasingStyle.Back), {Size = mini and MINI or FULL, BackgroundTransparency = 0})
+		TS:Create(winStroke, TweenInfo.new(0.25), {Transparency = 0}):Play(); t:Play(); t.Completed:Wait()
+	else
+		local t = TS:Create(win, TweenInfo.new(0.22), {Size = SMALL, BackgroundTransparency = 1})
+		TS:Create(winStroke, TweenInfo.new(0.2), {Transparency = 1}):Play(); t:Play(); t.Completed:Wait(); win.Visible = false
+		tab.Text = waiting and ("● "..clockLbl.Text) or "● OPEN UI"
+		tab.Position, tab.Visible = UDim2.new(0.5,-85,0,-40), true
+		local s = TS:Create(tab, TweenInfo.new(0.28, Enum.EasingStyle.Back), {Position = UDim2.new(0.5,-85,0,12)}); s:Play(); s.Completed:Wait()
+	end
+	busy = false
+end
+
+minBtn.MouseButton1Click:Connect(function()
+	if busy or not open then return end
+	busy, mini = true, not mini
+	minBtn.Text = mini and "+" or "—"
+	if not mini then body.Visible = true end
+	local t = TS:Create(win, TweenInfo.new(0.25, Enum.EasingStyle.Quint), {Size = mini and MINI or FULL}); t:Play(); t.Completed:Wait()
+	if mini then body.Visible = false end
+	busy = false
+end)
+
+closeBtn.MouseButton1Click:Connect(function() animOpen(false) end)
+tab.MouseButton1Click:Connect(function() animOpen(true) end)
+UIS.InputBegan:Connect(function(i, gp) if not gp and i.KeyCode == Enum.KeyCode.RightShift then animOpen(not open) end end)
+animOpen(true)
